@@ -9,6 +9,7 @@ mod shared;
 mod docx;
 mod edit;
 mod folder;
+mod fonts;
 mod images;
 mod markdown;
 mod spell;
@@ -268,11 +269,12 @@ fn html_page(p: &Page) -> String {
 <html lang=\"{lang}\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">
 <title>{title}</title>
 <link rel=\"stylesheet\" href=\"{KATEX_CSS}\"><link rel=\"stylesheet\" href=\"{hl}\">
-<style>{css}
+<style>{pp}
+{css}
 body{{margin:0;background:{bg}}}.paper{{--paperw:{w}px;margin:40px auto;box-shadow:0 2px 18px rgba(0,0,0,.15)}}
 @media print{{body{{background:#fff}}.paper{{margin:0;box-shadow:none;max-width:none}}}}</style></head>
 <body><article class=\"{class}\">{body}</article></body></html>",
-        lang = esc(&p.lang), title = esc(&p.title), css = p.css.replace("</style", "<\\/style"), w = p.page_width, class = esc(&p.paper_class), body = p.body
+        lang = esc(&p.lang), title = esc(&p.title), pp = fonts::font_face_css(), css = p.css.replace("</style", "<\\/style"), w = p.page_width, class = esc(&p.paper_class), body = p.body
     )
 }
 
@@ -411,6 +413,7 @@ fn main() {
         .map(PathBuf::from)
         .filter(|p| p.is_file())
         .collect();
+    fonts::install();   // Progressive Punctuation for Word & co. too (once; never overwrites)
 
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
@@ -532,6 +535,7 @@ mod tests {
         let h = html_page(&p);
         assert!(h.starts_with("<!DOCTYPE html>\n<html lang=\"de\">"));
         assert!(h.contains("<title>A &amp; &lt;B&gt;</title>"));
+        assert!(h.contains("@font-face{font-family:\"progressive-punctuation\";src:url(data:font/woff;base64,"));
         assert!(h.contains("github-dark.min.css") && h.contains("background:#0f0f0f") && h.contains("--paperw:820px"));
         assert!(h.ends_with("<body><article class=\"paper dark\"><h1>Hi</h1></article></body></html>"));
     }

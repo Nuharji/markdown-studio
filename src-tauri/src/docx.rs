@@ -125,11 +125,22 @@ impl Doc {
     }
 }
 
+/// Text as runs; Progressive Punctuation marks (fonts.rs) get their own run in that font.
 fn run(text: &str, f: Fmt) -> String {
+    if !text.chars().any(crate::fonts::is_mark) { return run_in(text, f, false); }
+    let (mut out, mut start, mut pp) = (String::new(), 0, false);
+    for (i, c) in text.char_indices() {
+        if crate::fonts::is_mark(c) != pp { out += &run_in(&text[start..i], f, pp); start = i; pp = !pp; }
+    }
+    out + &run_in(&text[start..], f, pp)
+}
+
+fn run_in(text: &str, f: Fmt, pp: bool) -> String {
     if text.is_empty() { return String::new(); }
     let mut p = String::new();
     if f.link { p += "<w:rStyle w:val=\"Hyperlink\"/>"; }
-    if f.code { p += "<w:rFonts w:ascii=\"Consolas\" w:hAnsi=\"Consolas\" w:cs=\"Consolas\"/>"; }
+    if pp { p += &format!("<w:rFonts w:ascii=\"{0}\" w:hAnsi=\"{0}\" w:eastAsia=\"{0}\" w:cs=\"{0}\"/>", crate::fonts::FAMILY); }
+    else if f.code { p += "<w:rFonts w:ascii=\"Consolas\" w:hAnsi=\"Consolas\" w:cs=\"Consolas\"/>"; }
     if f.bold { p += "<w:b/>"; }
     if f.italic { p += "<w:i/>"; }
     if f.strike { p += "<w:strike/>"; }
@@ -485,6 +496,14 @@ pub async fn export_docx(app: tauri::AppHandle, text: String, title: String, lan
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn progressive_punctuation_runs() {
+        let r = run("Na toll\u{e009} ja", Fmt { bold: true, ..Fmt::default() });
+        assert_eq!(r.matches("<w:r>").count(), 3);
+        assert!(r.contains("<w:rFonts w:ascii=\"progressive-punctuation\" w:hAnsi=\"progressive-punctuation\" w:eastAsia=\"progressive-punctuation\" w:cs=\"progressive-punctuation\"/><w:b/></w:rPr><w:t xml:space=\"preserve\">\u{e009}</w:t>"));
+        assert!(r.starts_with("<w:r><w:rPr><w:b/></w:rPr><w:t xml:space=\"preserve\">Na toll</w:t></w:r>"));
+        assert_eq!(run("plain", Fmt::default()), "<w:r><w:t xml:space=\"preserve\">plain</w:t></w:r>");
+    }
     fn part(zipb: &[u8], name: &str) -> String {
         // Stored ZIP: find the local header with this name and read its data.
         let n = name.as_bytes();

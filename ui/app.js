@@ -884,6 +884,20 @@ $('#modal').onmousedown = e => { if (e.target.id === 'modal') closeModal(); };
 let toastT;
 function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2400); }
 
+/* Progressive Punctuation (progressivepunctuation.com): 14 extra marks in the bundled font "progressive-punctuation"
+   (ui/fonts, also installed on the computer at start — src-tauri/src/fonts.rs). Characters U+E000–E00D, key = name in the font. */
+const PP_MARKS = [['irony', 0xe009], ['sarcmark', 0xe00d], ['snark-mark', 0xe002], ['interrobang', 0xe008], ['rhetorical-question', 0xe00c],
+  ['question-comma', 0xe00b], ['exclamation-comma', 0xe006], ['acclamation', 0xe001], ['certitude', 0xe003], ['doubt', 0xe004],
+  ['authority', 0xe000], ['love-point', 0xe00a], ['friendly-period', 0xe007], ['elrey', 0xe005]];
+function punctPicker() {
+  modal(t('a.punct'), `<p class="pp-hint">${esc(t('punct.hint'))}</p><div class="pp-grid">` + PP_MARKS.map(([k, c]) =>
+    `<button data-pp="${c}" title="${esc(t('punct.' + k))} (U+${c.toString(16).toUpperCase()})"><span class="pp">&#${c};</span><small>${esc(t('punct.' + k))}</small></button>`).join('') + '</div>');
+  $('#modalBody').onclick = e => {
+    const b = e.target.closest('[data-pp]'); if (!b) return;
+    $('#modalBody').onclick = null; closeModal(); insertAtCursor(String.fromCharCode(+b.dataset.pp));
+  };
+}
+
 const A = {
   /* "Send to Agent Studio" (agentlink.js): the note (or the selection) with a task for Claude; the answer and new files
      come back as a card in the corner. An unsaved note goes as its text. */
@@ -964,6 +978,7 @@ const A = {
     const min = Math.min(...hs.map(h => +h.tagName[1]));
     return insertBlock(`**${t('doc.contents')}**\n\n` + hs.map(h => '  '.repeat(h.tagName[1] - min) + `- [${h.textContent.replace(/[[\]]/g, '')}](#${h.id})`).join('\n'));
   },
+  punct: punctPicker,
   date: () => insertAtCursor(new Date().toLocaleDateString(lang, {year: 'numeric', month: 'long', day: 'numeric'})),
   viewEdit: () => setView('edit'), viewSplit: () => setView('split'), viewPreview: () => setView('preview'),
   togglePanels: () => { settings.dock = !settings.dock; applySettings(); },
@@ -1013,7 +1028,7 @@ const MENUS = [
     ['bold', 'Ctrl+B'], ['italic', 'Ctrl+I'], ['strike', 'Ctrl+Shift+X'], ['code', 'Ctrl+`'], ['link', 'Ctrl+K'], ['image', 'Ctrl+Shift+G'], ['imageFile', 'Ctrl+Shift+I'], '-',
     ['ul', 'Ctrl+Shift+8'], ['ol', 'Ctrl+Shift+7'], ['task', 'Ctrl+Shift+9'], ['quote', 'Ctrl+Shift+.'],
     ['codeblock', 'Ctrl+Shift+K'], ['table', 'Ctrl+Shift+L'], ['hr', 'Ctrl+Shift+-'], ['diagram', 'Ctrl+Shift+D'], '-',
-    ['mathInline', 'Ctrl+M'], ['mathBlock', 'Ctrl+Shift+M'], '-', ['sketch', 'Ctrl+Shift+Y'], ['cite', 'Ctrl+Shift+Q'], ['wikilink', 'Ctrl+Shift+W'], '-', ['toc'], ['date']]],
+    ['mathInline', 'Ctrl+M'], ['mathBlock', 'Ctrl+Shift+M'], '-', ['sketch', 'Ctrl+Shift+Y'], ['cite', 'Ctrl+Shift+Q'], ['wikilink', 'Ctrl+Shift+W'], '-', ['toc'], ['date'], ['punct', 'Ctrl+Shift+P']]],
   ['view', [['viewEdit', 'Alt+1', () => settings.view === 'edit'], ['viewSplit', 'Alt+2', () => settings.view === 'split'],
     ['viewPreview', 'Alt+3', () => settings.view === 'preview'], '-',
     ['toggleFiles', 'Alt+B', () => !!(window.Folder && Folder.visible)], ['graph', 'Alt+G', () => !!(window.Folder && Folder.graphOpen)], ['togglePanels', 'Ctrl+\\', () => settings.dock], ['toggleAutoHide', null, () => settings.autoHide], ['toggleSync', null, () => settings.sync],
@@ -1079,7 +1094,7 @@ const RAIL = [
   ['ul', ICONS.ul], ['ol', ICONS.ol], ['task', ICONS.task], ['quote', ICONS.quote], '-',
   ['codeblock', ICONS.codeblock], ['table', ICONS.table], ['hr', ICONS.hr], ['diagram', ICONS.diagram], '-',
   ['mathInline', '<span class="g serif"><i>x</i>²</span>'], ['mathBlock', '<span class="g serif" style="font-size:17px">&sum;</span>'], '-',
-  ['sketch', ICONS.sketch], ['cite', ICONS.cite], ['wikilink', ICONS.wiki]
+  ['sketch', ICONS.sketch], ['cite', ICONS.cite], ['wikilink', ICONS.wiki], ['punct', '<span class="g pp" style="font-size:17px">&#xe008;</span>']
 ];
 function buildToolbars() {
   const fill = (id, list) => { const box = $(id); box.innerHTML = ''; list.forEach(([a, i]) => box.append(makeBtn(a, i))); };

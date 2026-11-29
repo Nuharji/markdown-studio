@@ -18,8 +18,8 @@
 .paper.dark{background:#1c1c1c}
 .paper.gh{padding:32px 45px 48px}
 .paper.gh.dark{background:#0d1117}
-.md{font:16px/1.7 "Segoe UI",system-ui,-apple-system,sans-serif;color:#1f2328;overflow-wrap:break-word}
-.md.serif{font-family:Georgia,"Times New Roman",serif}
+.md{font:16px/1.7 "progressive-punctuation","Segoe UI",system-ui,-apple-system,sans-serif;color:#1f2328;overflow-wrap:break-word}
+.md.serif{font-family:"progressive-punctuation",Georgia,"Times New Roman",serif}
 .md>*:first-child{margin-top:0}
 .md h1,.md h2,.md h3,.md h4,.md h5,.md h6{margin:1.4em 0 .6em;line-height:1.25;font-weight:650;color:#111}
 .md h1{font-size:2.1em;padding-bottom:.3em;border-bottom:1px solid #e3e3e3}
@@ -27,7 +27,7 @@
 .md h3{font-size:1.25em}.md h4{font-size:1.05em}.md h5{font-size:.95em}.md h6{font-size:.9em;color:#666}
 .md p,.md ul,.md ol,.md blockquote,.md pre,.md table,.md details,.md .math-block{margin:0 0 1em}
 .md a{color:#1473e6;text-decoration:none}.md a:hover{text-decoration:underline}
-.md code{font:.88em/1.5 Consolas,"Cascadia Code",monospace;background:#f2f2f2;padding:.15em .4em;border-radius:4px}
+.md code{font:.88em/1.5 "progressive-punctuation",Consolas,"Cascadia Code",monospace;background:#f2f2f2;padding:.15em .4em;border-radius:4px}
 .md pre{background:#f6f8fa;border:1px solid #e6e6e6;border-radius:6px;padding:14px 16px;overflow:auto}
 .md pre code,.md pre code.hljs{background:none;padding:0;font-size:.86em}
 .md blockquote{margin-left:0;padding:.3em 1em;border-left:4px solid #378ef0;background:#f4f8fe;color:#444;border-radius:0 4px 4px 0}
@@ -86,15 +86,15 @@
 .md.dark details{border-color:#3a3a3a}
 .md.dark .example{background:#1f242b;border-color:#3a4a5e}
 /* GitHub style (github.com markdown-body) */
-.md.gh{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;line-height:1.5;color:#1f2328}
-.md.gh.serif{font-family:Georgia,"Times New Roman",serif}
+.md.gh{font-family:"progressive-punctuation",-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;line-height:1.5;color:#1f2328}
+.md.gh.serif{font-family:"progressive-punctuation",Georgia,"Times New Roman",serif}
 .md.gh h1,.md.gh h2,.md.gh h3,.md.gh h4,.md.gh h5,.md.gh h6{margin:24px 0 16px;font-weight:600;line-height:1.25;color:#1f2328}
 .md.gh h1{font-size:2em;padding-bottom:.3em;border-bottom:1px solid #d1d9e0b3}
 .md.gh h2{font-size:1.5em;padding-bottom:.3em;border-bottom:1px solid #d1d9e0b3}
 .md.gh h3{font-size:1.25em}.md.gh h4{font-size:1em}.md.gh h5{font-size:.875em}.md.gh h6{font-size:.85em;color:#59636e}
 .md.gh p,.md.gh ul,.md.gh ol,.md.gh blockquote,.md.gh pre,.md.gh table,.md.gh details,.md.gh .math-block{margin:0 0 16px}
 .md.gh a{color:#0969da}
-.md.gh code{font:85%/1.45 ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;background:rgba(129,139,152,.12);padding:.2em .4em;border-radius:6px}
+.md.gh code{font:85%/1.45 "progressive-punctuation",ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;background:rgba(129,139,152,.12);padding:.2em .4em;border-radius:6px}
 .md.gh pre{background:#f6f8fa;border:0;border-radius:6px;padding:16px}
 .md.gh pre code{background:none;padding:0;font-size:85%}
 .md.gh blockquote{padding:0 1em;color:#59636e;border-left:.25em solid #d1d9e0;background:none;border-radius:0}
@@ -123,6 +123,10 @@
 .md.gh.dark mark{background:#bb800926;color:#f0f6fc}
 .md.gh.dark .example{background:#151b23;border-color:#3d444d}
 </style>
+<!-- Progressive Punctuation (progressivepunctuation.com): 14 extra punctuation marks on U+E000–E00D. The unicode-range keeps
+     it to those characters, so it can stand first in every font list (editor, preview, UI). HTML exports embed it. -->
+<style id="pp-font">@font-face{font-family:"progressive-punctuation";src:url("fonts/progressive-punctuation.woff") format("woff"),url("fonts/progressive-punctuation.ttf") format("truetype");font-weight:normal;font-style:normal;font-display:block;unicode-range:U+E000-E00D}
+.pp{font-family:"progressive-punctuation";font-style:normal;font-weight:normal}</style>
 
 <!-- Application chrome. Each theme is a set of CSS variables. -->
 <style>
@@ -364,7 +368,7 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0;overflow:clip}
-body{background:var(--bg);color:var(--text);font:12px/1.4 var(--font-ui);
+body{background:var(--bg);color:var(--text);font:12px/1.4 "progressive-punctuation",var(--font-ui);
   display:grid;grid-template-rows:32px 40px 1fr 24px;user-select:none}
 input,textarea,select{user-select:text}
 button{font:inherit;color:inherit}
@@ -459,7 +463,7 @@ select:focus,input:focus{border-color:var(--accent)}
 .preview-pane{flex:1;display:flex;flex-direction:column;min-width:0}
 .pane-head{height:24px;flex:none;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);padding:0 14px;
   display:flex;align-items:center;gap:8px;background:var(--pane-head);border-bottom:1px solid var(--line)}
-#editor{flex:1;resize:none;border:0;outline:0;background:var(--editor-bg);color:var(--editor-fg);font-family:Consolas,"Cascadia Code","JetBrains Mono",monospace;
+#editor{flex:1;resize:none;border:0;outline:0;background:var(--editor-bg);color:var(--editor-fg);font-family:"progressive-punctuation",Consolas,"Cascadia Code","JetBrains Mono",monospace;
   font-size:14px;line-height:1.65;padding:20px 26px;tab-size:2;caret-color:var(--accent)}
 #editor::selection{background:var(--selection)}
 #editor::placeholder{color:var(--dim)}
@@ -584,7 +588,7 @@ body.ah .main.has-files{grid-template-columns:auto 1fr auto}
 .card-h .btn-sm{height:22px;font-size:11px}
 .card .desc{margin:0 10px 7px;color:var(--dim);line-height:1.5}
 .card .desc code{background:var(--code-bg);padding:0 4px;border-radius:3px;color:var(--text);font-family:Consolas,monospace}
-.card pre.src{margin:0;padding:8px 10px;background:var(--code-bg);font:12px/1.5 Consolas,monospace;white-space:pre-wrap;word-break:break-word;color:var(--editor-fg);user-select:text;border-top:1px solid var(--card-border)}
+.card pre.src{margin:0;padding:8px 10px;background:var(--code-bg);font:12px/1.5 "progressive-punctuation",Consolas,monospace;white-space:pre-wrap;word-break:break-word;color:var(--editor-fg);user-select:text;border-top:1px solid var(--card-border)}
 .card .out{font-size:13px;padding:10px 14px;background:#fff;max-height:260px;overflow:auto;user-select:text;border-top:1px solid var(--card-border)}
 .card .out.dark{background:#1c1c1c}.card .out.gh.dark{background:#0d1117}
 .card .out h1{font-size:1.6em}.card .out h2{font-size:1.3em}
@@ -626,6 +630,11 @@ input[type=range]{width:100%;max-width:360px;accent-color:var(--accent)}
 .modal-body table{width:100%;border-collapse:collapse}
 .modal-body td{padding:4px 6px;border-bottom:1px solid var(--border)}
 .modal-body td:last-child{text-align:right}
+.pp-hint{margin:0 0 12px;color:var(--dim)}
+.pp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.pp-grid button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px 8px;border:1px solid var(--border);border-radius:var(--radius);background:var(--input-bg);cursor:pointer}
+.pp-grid button:hover,.pp-grid button:focus-visible{border-color:var(--accent);outline:0}
+.pp-grid .pp{font-size:30px;line-height:1.1}.pp-grid small{font-size:11px;color:var(--dim);text-align:center;line-height:1.25}
 .modal-body kbd{background:var(--code-bg);border:1px solid var(--input-border);border-radius:3px;padding:1px 6px;font:11px Consolas,monospace}
 .modal-body h4{margin:16px 0 6px;color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
 .modal-body a{color:var(--accent)}
@@ -1107,6 +1116,9 @@ See [[Math – Pythagoras]] and [[Biology|my bio notes]].
 ```sketch
 {"w":400,"h":160,"s":[["#378ef0",4,[[20,120,0.5],[110,40,0.5],[200,120,0.5],[290,40,0.5],[380,120,0.5]]],["#e5484d",3,[[20,140,0.5],[380,140,0.5]]]]}
 ```
+@@ Progressive Punctuation | Extra marks for tone: irony, sarcasm, doubt, love and more. Insert → Progressive Punctuation… (Ctrl+Shift+P) or the tool rail. The font comes with the app and is installed on your computer; HTML export embeds it.
+@de Progressive Satzzeichen | Zusätzliche Zeichen für den Tonfall: Ironie, Sarkasmus, Zweifel, Liebe und mehr. Einfügen → Progressive Satzzeichen … (Strg+Umschalt+P) oder die Werkzeugleiste. Die Schrift kommt mit der App und wird auf deinem Computer installiert; der HTML-Export bettet sie ein.
+Na toll Wirklich Danke
 </script>
 
 <!-- ============ Content: LaTeX reference ============ -->

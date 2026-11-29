@@ -3,6 +3,8 @@
 Desktop Markdown & LaTeX editor. The native shell is Rust ([Tauri 2](https://tauri.app)); the UI is the
 Markdown Studio editor rendered by the OS web view (WebView2 on Windows, WebKit on macOS/Linux).
 All rendering libraries (marked, KaTeX, highlight.js, DOMPurify) are bundled in `ui/vendor`, so it works offline.
+The font [Progressive Punctuation](https://progressivepunctuation.com) (14 extra punctuation marks, U+E000–E00D) is bundled in
+`ui/fonts`; `src-tauri/src/fonts.rs` installs it for the user on start (if missing) and embeds it in HTML exports.
 
 ```
 ui/                 Editor UI (index.html, app.js, vendor/)
