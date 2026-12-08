@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.25.0 — 2026-12-08
+- New: picture size in the link, Obsidian style — `![Transformer|250](<Screenshot.png>)` shows the picture 250 px wide (height follows), `![Transformer|250x100](bild.png)` sets width and height. The size is not part of the alt text. Works in the preview, the HTML export and the Word export.
+
 ## 1.24.0 — 2026-11-29
 - New: the font **Progressive Punctuation** (progressivepunctuation.com) comes with the app — 14 extra punctuation marks for tone: irony mark, sarcasm mark, snark mark, interrobang, rhetorical question, question comma, exclamation comma, acclamation, certitude, doubt, authority, love point, friendly period and El Rey. Insert → **Progressive Punctuation…** (Ctrl+Shift+P, or the tool rail) shows them all; a click inserts the mark. They show in the editor, the preview, the HTML export (the font is embedded) and the Word export. On every start the app installs the font for you if it is missing (macOS: ~/Library/Fonts, Windows: your user fonts, Linux: ~/.local/share/fonts), so Word, Pages or LibreOffice show the marks too. A font file of that name that is already there is never overwritten.
 - Fixed: with many open tabs the right panel / dock no longer gets pushed out of the window (layouts with the panels beside the work area, e.g. Focus, Proton, Custom).

@@ -5,6 +5,8 @@
 //! - every top-level block gets `data-line` = its first source line (0-based), used for synchronized scrolling.
 //! - school extras: sources in a ```` ```quellen ```` block are cited with `[@key]` / `[@key, S. 12]` and listed as a
 //!   bibliography; `[[Note]]` links to Note.md next to the file; ```` ```sketch ```` blocks are drawings (SVG).
+//! - `![Alt|250](bild.png)` / `![Alt|250x100](bild.png)` (Obsidian style): the number after `|` is the image width
+//!   (and height) in px; it is removed from the alt text.
 //! The UI still sanitizes the HTML (DOMPurify) right before showing it.
 
 use pulldown_cmark::{html, CodeBlockKind, CowStr, Event, Options, Parser, Tag, TagEnd};
@@ -347,6 +349,42 @@ pub fn sketch_svg(code: &str) -> Result<String, String> {
     Ok(svg + "</svg>")
 }
 
+/// `Alt|250` / `Alt|250x100` → ("Alt", width, height): an Obsidian-style size after the last `|` of an image's alt text.
+pub fn image_size_hint(alt: &str) -> (&str, Option<(u32, Option<u32>)>) {
+    let Some((text, size)) = alt.rsplit_once('|') else { return (alt, None) };
+    let size = size.trim();
+    let num = |s: &str| if !s.is_empty() && s.len() <= 5 && s.bytes().all(|b| b.is_ascii_digit()) { s.parse::<u32>().ok().filter(|&n| n > 0) } else { None };
+    let parsed = match size.split_once(['x', 'X']) {
+        Some((w, h)) => num(w).and_then(|w| num(h).map(|h| (w, Some(h)))),
+        None => num(size).map(|w| (w, None)),
+    };
+    match parsed { Some(p) => (text.trim_end(), Some(p)), None => (alt, None) }
+}
+
+/// Turns `<img src=".." alt="Alt|250"` (as pulldown-cmark writes it) into `<img src=".." alt="Alt" width="250"`.
+fn sized_images(h: String) -> String {
+    if !h.contains("<img ") || !h.contains('|') { return h; }
+    let mut out = String::with_capacity(h.len() + 16);
+    let mut rest = h.as_str();
+    while let Some(i) = rest.find("<img src=\"") {
+        out.push_str(&rest[..i]);
+        rest = &rest[i..];
+        let Some(a) = rest.find("\" alt=\"").map(|a| a + 7) else { break };
+        let Some(e) = rest[a..].find('"').map(|e| a + e) else { break };
+        let (text, size) = image_size_hint(&rest[a..e]);
+        out.push_str(&rest[..a]);
+        out.push_str(text);
+        out.push('"');
+        if let Some((w, hh)) = size {
+            out += &format!(" width=\"{w}\"");
+            if let Some(hh) = hh { out += &format!(" height=\"{hh}\""); }
+        }
+        rest = &rest[e + 1..];
+    }
+    out.push_str(rest);
+    out
+}
+
 /// The sources of a document for the Sources panel.
 #[tauri::command]
 pub async fn md_sources(text: String) -> Vec<Source> { sources(&text) }
@@ -373,6 +411,7 @@ pub fn render_lang(src: &str, inline: bool, lang: &str) -> Rendered {
         if group.is_empty() { return; }
         let mut h = String::new();
         html::push_html(&mut h, std::mem::take(group).into_iter());
+        let h = sized_images(h);
         out.html += &if inline { h } else { tag_line(&h, line) };
     };
 
@@ -529,6 +568,15 @@ x
         assert_eq!(r.headings, vec![(1, "Eins".into(), 0), (2, "Zwei kursiv".into(), 8)]);
         assert_eq!((r.stats.code, r.stats.images, r.stats.links), (1, 1, 2));
         assert_eq!(count_words("Text mit Wörtern, don't stop - 2024"), 6);
+    }
+    #[test]
+    fn image_sizes() {
+        let r = render("![Transformator-Aufbau|250](<Screenshot 2026-12-08 at 11.45.45.png>)\n\n![b|20x30](b.png \"T\") ![c|d](c.png) ![e](e.png)", false);
+        assert!(r.html.contains("<img src=\"Screenshot%202026-12-08%20at%2011.45.45.png\" alt=\"Transformator-Aufbau\" width=\"250\" />"), "{}", r.html);
+        assert!(r.html.contains("alt=\"b\" width=\"20\" height=\"30\" title=\"T\" />"), "{}", r.html);
+        assert!(r.html.contains("alt=\"c|d\" />") && r.html.contains("alt=\"e\" />"), "{}", r.html);
+        assert_eq!(image_size_hint("a|b|300"), ("a|b", Some((300, None))));
+        assert_eq!(image_size_hint("x|0"), ("x|0", None));
     }
     #[test]
     fn inline_mode() {

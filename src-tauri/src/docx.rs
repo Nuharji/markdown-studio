@@ -311,10 +311,16 @@ pub fn build(text: &str, lang: &str, title: &str, base: Option<&Path>, pictures:
                 let pic = local_picture(&url, base).and_then(|b| image_size(&b).map(|s| (b, s)));
                 let r = match pic {
                     Some((b, (w, h))) => {
+                        let (alt, size) = crate::markdown::image_size_hint(&alt);
+                        let (w, h) = match size {
+                            Some((sw, Some(sh))) => (sw, sh),
+                            Some((sw, None)) => (sw, ((h as u64 * sw as u64) / w.max(1) as u64).max(1) as u32),
+                            None => (w, h),
+                        };
                         let ext = if b.starts_with(b"\x89PNG") { "png" } else if b.starts_with(b"GIF") { "gif" } else { "jpeg" };
-                        d.picture(b, ext, w, h, &alt)
+                        d.picture(b, ext, w, h, alt)
                     }
-                    None => run(&format!("[{}: {}]", if de { "Bild" } else { "Image" }, if alt.is_empty() { &url } else { &alt }), Fmt { italic: true, ..Fmt::default() }),
+                    None => run(&format!("[{}: {}]", if de { "Bild" } else { "Image" }, { let a = crate::markdown::image_size_hint(&alt).0; if a.is_empty() { url.as_str() } else { a } }), Fmt { italic: true, ..Fmt::default() }),
                 };
                 if cur.is_none() { cur = Some((Some("Figure".into()), String::new(), String::new())); }
                 if let Some(c) = cur.as_mut() { c.2 += &r; }
