@@ -180,11 +180,12 @@ $('#recent').addEventListener('click', async e => {
 });
 
 /* Actions that make sense with no document open; everything else is disabled on the start screen. */
-const NO_DOC = new Set(['toggleAutoHide', 'newDoc', 'newFromTemplate', 'openFile', 'openFolder', 'closeFolder', 'toggleFiles', 'graph', 'settings', 'langAuto', 'langEn', 'langDe', 'themeDark', 'themeLight', 'themeGithub',
+const NO_DOC = new Set(['toggleAutoHide', 'newDoc', 'newFromTemplate', 'quickNote', 'openFile', 'openFolder', 'closeFolder', 'toggleFiles', 'graph', 'settings', 'langAuto', 'langEn', 'langDe', 'themeDark', 'themeLight', 'themeGithub',
   'themeGithubDark', 'themeCli', 'themeCliAmber', 'themeCliCyan', 'themeCliMagenta', 'themeCliWhite', 'themeMidnight', 'themeDusk', 'themeGraphite', 'themeContrast', 'themeSand', 'themeRose', 'themeProton', 'openGuide', 'refMd', 'refLatex', 'shortcuts', 'about', 'togglePanels', 'toggleSync', 'toggleWrap', 'togglePaper',
   'zoomIn', 'zoomOut', 'zoomReset', 'viewEdit', 'viewSplit', 'viewPreview']);
-const FOLDER_ACTS = new Set(['openFolder', 'closeFolder', 'toggleFiles', 'graph']);
-const allowed = act => (FOLDER_ACTS.has(act) ? !!invoke && (act !== 'closeFolder' || !!(window.Folder && Folder.root)) : true) && (!!cur() || NO_DOC.has(act));
+/* Only in the desktop app (they need Rust). */
+const NATIVE_ACTS = new Set(['openFolder', 'closeFolder', 'toggleFiles', 'graph', 'quickNote']);
+const allowed = act => (NATIVE_ACTS.has(act) ? !!invoke && (act !== 'closeFolder' || !!(window.Folder && Folder.root)) : true) && (!!cur() || NO_DOC.has(act));
 function run(act) { if (allowed(act)) A[act](); }
 function syncDisabled() {
   $$('[data-act]').forEach(b => b.disabled = !allowed(b.dataset.act));
@@ -917,7 +918,8 @@ const A = {
   newDoc: () => openDoc(null, ''),
   openFile, openFolder: () => Folder.pick(), closeFolder: () => Folder.close(), toggleFiles: () => Folder.toggle(), graph: () => Folder.showGraph(),
   save: () => save(false), reloadFile, saveAs: () => save(true), exportHtml,
-  newFromTemplate: () => School.templates(), exportDocx: () => School.exportDocx(), exportPdf: () => School.exportPdf(),
+  newFromTemplate: () => School.templates(),
+  quickNote: () => invoke('quick_note_open').catch(e => toast(String(e))), exportDocx: () => School.exportDocx(), exportPdf: () => School.exportPdf(),
   sketch: () => School.sketch(), cite: () => showDock('sources'), wikilink: () => wrap('[[', ']]', lang === 'de' ? 'Notizname' : 'note name'),
   print: async () => {
     await render();
@@ -1020,7 +1022,7 @@ const A = {
 
 // Menu items: [action, shortcut, checked(), nativeKey]; strings are separators, '#key' is a section label.
 const MENUS = [
-  ['file', [['newDoc', 'Alt+N'], ['newFromTemplate', 'Alt+Shift+N'], ['openFile', 'Ctrl+O'], ['openFolder', 'Ctrl+Shift+O'], ['closeFolder'], '-', ['save', 'Ctrl+S'], ['saveAs', 'Ctrl+Shift+S'], ['reloadFile', 'F5'], '-',
+  ['file', [['newDoc', 'Alt+N'], ['newFromTemplate', 'Alt+Shift+N'], ['quickNote', 'Ctrl+Shift+N'], ['openFile', 'Ctrl+O'], ['openFolder', 'Ctrl+Shift+O'], ['closeFolder'], '-', ['save', 'Ctrl+S'], ['saveAs', 'Ctrl+Shift+S'], ['reloadFile', 'F5'], '-',
     ['exportDocx', 'Ctrl+Shift+E'], ['exportPdf'], ['exportHtml', 'Ctrl+E'], ['print', 'Ctrl+P'], '-', ['sendToAgent', 'Ctrl+Shift+A'], '-', ['closeTab', 'Alt+W']]],
   ['edit', [['undo', 'Ctrl+Z', null, true], ['redo', 'Ctrl+Y', null, true], '-', ['find', 'Ctrl+F'], ['findNext', 'F3'], ['nextIssue', 'F7'], '-',
     ['selectAll', 'Ctrl+A', null, true]]],
@@ -1255,7 +1257,16 @@ function applySettings() {
   if (settings.dock && settings.dockTab === 'sources' && window.School) School.renderSources();
   if (settings.dock && settings.dockTab === 'links' && window.Folder) Folder.renderLinks();
   $('#zVal').textContent = settings.zoom + '%';
+  shareLook();
   saveSession();
+}
+/* The quick note window (quicknote.js) takes the theme's colors and the language from here (shared localStorage). */
+const LOOK_VARS = ['--font-ui', '--chrome', '--border', '--hover', '--text', '--dim', '--accent', '--on-accent', '--editor-bg', '--editor-fg', '--selection', '--radius', '--thumb'];
+function shareLook() {
+  const cs = getComputedStyle(document.documentElement), vars = {};
+  for (const v of LOOK_VARS) vars[v] = cs.getPropertyValue(v).trim();
+  const look = JSON.stringify({theme: settings.theme, lang, scheme: cs.colorScheme, vars});
+  try { if (localStorage.getItem('markdown-studio.look') !== look) localStorage.setItem('markdown-studio.look', look); } catch (e) {}
 }
 
 /* Splitter */
@@ -1426,5 +1437,9 @@ window.__md = {docs: () => docs, cur, openNative, A, ed, runSpell, spellIssues: 
     // Files passed on the command line / via "Open with", and (macOS) files opened while running.
     invoke('initial_files').then(openNative).catch(e => toast(t('toast.openFail', {e})));
     window.__TAURI__.event.listen('open-docs', e => openNative(e.payload));
+    // "Open in Markdown Studio" in the quick note window: the note becomes a new document.
+    window.__TAURI__.window.getCurrentWindow().listen('quick-note-doc', e => {
+      openDoc(`${t('a.quickNote')}-${untitledN++}.md`, String(e.payload));
+    });
   }
 })();

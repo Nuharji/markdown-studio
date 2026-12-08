@@ -5,6 +5,8 @@ Markdown Studio editor rendered by the OS web view (WebView2 on Windows, WebKit 
 All rendering libraries (marked, KaTeX, highlight.js, DOMPurify) are bundled in `ui/vendor`, so it works offline.
 The font [Progressive Punctuation](https://progressivepunctuation.com) (14 extra punctuation marks, U+E000–E00D) is bundled in
 `ui/fonts`; `src-tauri/src/fonts.rs` installs it for the user on start (if missing) and embeds it in HTML exports.
+The quick note (File → Quick Note) is a second, pinnable window: `ui/quicknote.html` / `quicknote.js`, backend
+`src-tauri/src/quicknote.rs` (the note is kept in `<app data dir>/quicknote.json`).
 
 ```
 ui/                 Editor UI (index.html, app.js, vendor/)

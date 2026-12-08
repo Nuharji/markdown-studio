@@ -12,6 +12,7 @@ mod folder;
 mod fonts;
 mod images;
 mod markdown;
+mod quicknote;
 mod spell;
 
 use serde::{Deserialize, Serialize};
@@ -352,6 +353,9 @@ fn initial_files(state: State<Mutex<Pending>>) -> Vec<Doc> {
     pending.paths.drain(..).filter_map(|p| load(&p).ok()).collect()
 }
 
+/// The window whose context menu is open: the chosen entry goes to that window only (main window or quick note).
+struct MenuOwner(Mutex<String>);
+
 /// One entry of a native context menu; an entry without `id` is a separator.
 #[derive(Deserialize)]
 struct MenuEntry {
@@ -365,8 +369,9 @@ struct MenuEntry {
 /// Shows a native (OS) context menu at the mouse position. The chosen item's id
 /// reaches the UI as a "context-menu" event (see `on_menu_event` in `main`).
 #[tauri::command]
-fn context_menu(app: AppHandle, window: tauri::Window, items: Vec<MenuEntry>) -> Result<(), String> {
+fn context_menu(app: AppHandle, window: tauri::Window, menu_owner: State<MenuOwner>, items: Vec<MenuEntry>) -> Result<(), String> {
     use tauri::menu::{CheckMenuItemBuilder, MenuBuilder, MenuItemBuilder};
+    *menu_owner.0.lock().unwrap() = window.label().to_string();
     let mut menu = MenuBuilder::new(&app);
     for entry in items {
         let Some(id) = entry.id else {
@@ -420,9 +425,16 @@ fn main() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_clipboard_manager::init())
         .on_menu_event(|app, event| {
-            let _ = app.emit("context-menu", event.id().as_ref());
+            use tauri::Manager;
+            let owner = app.state::<MenuOwner>().0.lock().unwrap().clone();
+            let _ = app.emit_to(owner.as_str(), "context-menu", event.id().as_ref());
+        })
+        // Closing the main window ends the app, the quick note window with it.
+        .on_window_event(|win, event| {
+            if win.label() == "main" && matches!(event, tauri::WindowEvent::Destroyed) { tauri::Manager::app_handle(win).exit(0); }
         })
         .manage(Mutex::new(Pending { ready: false, paths: args }))
+        .manage(MenuOwner(Mutex::new("main".into())))
         .invoke_handler(tauri::generate_handler![
             appicon::set_dock_icon,
             shared::shared_get,
@@ -433,6 +445,11 @@ fn main() {
             agentlink::agent_open,
             agentlink::agent_open_file,
             context_menu,
+            quicknote::quick_note_open,
+            quicknote::quick_note_get,
+            quicknote::quick_note_save,
+            quicknote::quick_note_pin,
+            quicknote::quick_note_to_doc,
             clipboard_read,
             clipboard_write,
             open_files,

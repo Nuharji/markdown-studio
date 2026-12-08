@@ -72,7 +72,8 @@
     if (titleEl) new MutationObserver(syncTitle).observe(titleEl, {childList: true, characterData: true, subtree: true});
     syncTitle();
     // The window / taskbar / Dock icon follows the theme: see applogo.js.
-    window.__TAURI__.event.listen('context-menu', ev => {
+    // Only this window's own menus (the app can have more than one window, e.g. the quick note).
+    win.listen('context-menu', ev => {
       const id = String(ev.payload);
       if (id.startsWith('native:')) nativeAction(id.slice(7));
       else if (handler) handler(id);

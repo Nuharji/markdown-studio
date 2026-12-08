@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.26.0 — 2026-12-08
+- New: **Quick Note** — a small floating window for jotting things down. File → **Quick Note** (Ctrl+Shift+N / Cmd+Shift+N) opens it, or brings it to the front. The pin button (or Ctrl+Shift+T in the window) pins it: it then stays above all other windows — on every desktop / Space too — until you unpin it. The note is saved as you type and is still there after a restart, together with the pin and the window's place and size. "Open in Markdown Studio" (the arrow button) turns the note into a new document. The window follows the app's theme and language. Closing the main window closes the quick note too.
+- Fixed: a choice in a right-click menu only reaches the window it was opened in.
+
 ## 1.25.0 — 2026-12-08
 - New: picture size in the link, Obsidian style — `![Transformer|250](<Screenshot.png>)` shows the picture 250 px wide (height follows), `![Transformer|250x100](bild.png)` sets width and height. The size is not part of the alt text. Works in the preview, the HTML export and the Word export.
 

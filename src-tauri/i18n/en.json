@@ -299,6 +299,7 @@
   "load.render": "Building the preview",
   "toast.savedUtf8": "Saved “{name}” as UTF-8: some characters don’t fit its previous encoding (Windows-1252).",
   "a.newFromTemplate": "New from Template…",
+  "a.quickNote": "Quick Note",
   "a.exportDocx": "Export as Word (.docx)…",
   "a.exportPdf": "Export as PDF…",
   "a.sketch": "Sketch…",
