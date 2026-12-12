@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+- New: **the layouts are now really built differently**, not just other corners: **Modern** has one bar for menu and
+  options and the tools as a dock below the work area; **CLI** puts the menu as a status line at the bottom (like tmux)
+  and starts the options bar with a prompt; **Focus** has one slim bar and the tool rail waits at the left edge until you
+  point at it; **Mirrored** has the options bar below the work area; **Proton** shows the menus as a list in a sidebar on
+  the left, with the big action button on top. **Custom** combines all of it (menu bar top / bottom / sidebar / pill, one
+  or two bars, options bar top / bottom, tool rail left / right / bottom / floating, corners „Pill“). The previews in the
+  layout picker show the new structure.
+- New: **Knowunity** theme and layout, in the style of the Knowunity app: dark night blue with its lilac accent (dark
+  letters on lilac), pill buttons standing on a ledge, the menus as a floating pill tab bar at the bottom, the work area
+  and panels as big rounded cards, heavy headings. The app logo follows the theme.
+
 ## 1.26.0 — 2026-12-08
 - New: **Quick Note** — a small floating window for jotting things down. File → **Quick Note** (Ctrl+Shift+N / Cmd+Shift+N) opens it, or brings it to the front. The pin button (or Ctrl+Shift+T in the window) pins it: it then stays above all other windows — on every desktop / Space too — until you unpin it. The note is saved as you type and is still there after a restart, together with the pin and the window's place and size. "Open in Markdown Studio" (the arrow button) turns the note into a new document. The window follows the app's theme and language. Closing the main window closes the quick note too.
 - Fixed: a choice in a right-click menu only reaches the window it was opened in.
